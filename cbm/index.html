@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Circuit Ball Manager</title>
+<meta name="description" content="Circuit Ball Manager: run a car soccer esports club. Sign players, set tactics and watch live 3D matches. Free on Google Play.">
+<meta name="theme-color" content="#070a13">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Circuit Ball Manager: Esports">
+<meta property="og:description" content="Run a car soccer esports club: sign players, set tactics and watch live 3D matches. Free on Google Play.">
+<meta property="og:image" content="img/stadium.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Circuit Ball Manager: Esports","description":"Run a car soccer esports club: sign players, set tactics and watch live 3D matches.","genre":["Sports","Management"],"gamePlatform":"Android","operatingSystem":"Android","applicationCategory":"Game","inLanguage":["en","nl","fr","de","es","pt"],"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"publisher":{"@type":"Organization","name":"Railhouse Studios"},"url":"https://play.google.com/store/apps/details?id=com.riftarcstudios.circuitballmanager","trailer":{"@type":"VideoObject","name":"Circuit Ball Manager trailer","embedUrl":"https://www.youtube.com/watch?v=cEScThhyYN4","thumbnailUrl":"img/stadium.jpg"}}</script>
+<link rel="icon" href="img/icon.png">
+<link rel="preload" href="fonts/barlow-condensed-latin-800-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/logo.webp" as="image">
+<style>
+/* VOICE occasion: a studio-grade launch site for a mobile esports game, cinematic but disciplined
+   IDEA the game's own match-night broadcast: dark arena, orange on-air graphics, lower thirds and live feeds
+   PICTURE the stadium full-bleed, chrome CBM logo floating over it, three phones rising out of the pitch
+   COLOUR night navy ground, broadcast orange leads, logo cyan supports, red only for LIVE
+   TYPE Barlow Condensed italic 800 (the in-game headers) + Barlow, self-hosted
+   LAYOUT laptop: centred hero, phones bridging into ticker, then alternating full-width bands; phone: one column, picture first */
+@font-face{font-family:"BC";src:url(fonts/barlow-condensed-latin-700-italic.woff2) format("woff2");font-style:italic;font-weight:700;font-display:swap}
+@font-face{font-family:"BC";src:url(fonts/barlow-condensed-latin-800-italic.woff2) format("woff2");font-style:italic;font-weight:800;font-display:swap}
+@font-face{font-family:"BC";src:url(fonts/barlow-condensed-latin-900-italic.woff2) format("woff2");font-style:italic;font-weight:900;font-display:swap}
+@font-face{font-family:"BC";src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2");font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:"B";src:url(fonts/barlow-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"B";src:url(fonts/barlow-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"B";src:url(fonts/barlow-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"B";src:url(fonts/barlow-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{color-scheme:dark;--bg:#070a13;--bg2:#0b0f1d;--panel:#10152a;--panel2:#141a31;--line:#1d2540;--ink:#f4f2ef;--mute:#98a1b6;--soft:#cfd4df;--or:#ff6b1a;--or2:#ff8d42;--cy:#2fb8ff;--red:#ff3d4f;--d:"BC","Barlow Condensed",Impact,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 B,Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+img{max-width:100%;display:block}
+a{color:inherit}
+p{margin:0}
+h1,h2,h3{font-family:var(--d);font-style:italic;font-weight:800;line-height:.96;letter-spacing:-.005em;margin:0;text-transform:uppercase;text-wrap:balance}
+h2{font-size:clamp(42px,5.4vw,74px)}
+h3{font-size:clamp(24px,2.2vw,30px);line-height:1}
+.o{color:var(--or)}
+.c{color:var(--cy)}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(5vw,16px)}
+.band{padding-block:clamp(72px,9vw,132px)}
+.lead{font-size:clamp(17px,1.45vw,19px);color:var(--soft);max-width:34em;margin-top:20px}
+.head{display:flex;justify-content:space-between;align-items:end;gap:20px 40px;flex-wrap:wrap}
+.head .lead{max-width:30em}
+
+.skip{position:absolute;left:16px;top:-60px;z-index:60;background:var(--or);color:#170700;padding:10px 14px;border-radius:8px;font-weight:700;text-decoration:none}
+.skip:focus{top:12px}
+/* nav */
+.nav{position:fixed;inset:0 0 auto;z-index:50;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+.nav.solid{background:#070a13e8;backdrop-filter:saturate(1.4) blur(14px);border-color:var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:28px;min-height:74px}
+.brand img{height:42px;width:auto;opacity:0;transform:translateY(-4px);transition:.3s}
+.nav.solid .brand img{opacity:1;transform:none}
+.links{display:flex;gap:4px;margin-left:auto}
+.links a{text-decoration:none;color:#c7cddb;font-weight:600;font-size:15px;padding:8px 12px;border-radius:8px;transition:.2s}
+.links a:hover,.links a.cur{color:#fff;background:#ffffff0f}
+.lang{position:relative}
+.lang select{appearance:none;background:#ffffff0d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23c7cddb' stroke-width='1.6'/%3E%3C/svg%3E") right 12px center/11px no-repeat;color:#fff;border:1px solid #ffffff24;border-radius:10px;font:600 15px B,sans-serif;padding:0 32px 0 12px;height:42px;cursor:pointer}
+.lang select:focus-visible{outline:2px solid var(--cy)}
+.lang option{background:#10152a}
+@media(max-width:900px){.links{display:none}.lang{margin-left:auto}}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:58px;padding:0 28px;border-radius:14px;font:700 17px/1 B,sans-serif;text-decoration:none;white-space:nowrap;transition:transform .2s,box-shadow .2s,background .2s;border:0;cursor:pointer}
+.btn:focus-visible{outline:3px solid var(--cy);outline-offset:3px}
+.btn.gp{background:linear-gradient(180deg,#ff8438,#ff5c0d);color:#170700;box-shadow:0 12px 34px -10px #ff6b1ab3,inset 0 1px 0 #ffffff66,inset 0 -2px 0 #0000002e}
+.btn.gp:hover{transform:translateY(-2px);box-shadow:0 18px 44px -10px #ff6b1ad9,inset 0 1px 0 #ffffff66,inset 0 -2px 0 #0000002e}
+.btn.gl{background:#ffffff10;color:#fff;box-shadow:inset 0 0 0 1.5px #ffffff38;backdrop-filter:blur(8px)}
+.btn.gl:hover{background:#ffffff1f}
+.btn.sm{min-height:42px;padding:0 18px;font-size:15px;border-radius:10px}
+.btn svg{width:22px;height:22px;flex:none}
+.btn .t{display:flex;flex-direction:column;gap:3px;text-align:left}
+.btn .t small{font-size:11px;font-weight:700;opacity:.72;letter-spacing:.02em}
+
+/* hero */
+.hero{position:relative;isolation:isolate;overflow:hidden;padding-top:118px;text-align:center}
+.hero .bg{position:absolute;inset:-4%;z-index:-3;background:url(img/stadium.jpg) center 62%/cover;animation:kb 28s ease-in-out infinite alternate}
+@keyframes kb{to{transform:scale(1.08) translateY(-1.5%)}}
+.hero::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(ellipse 46% 26% at 50% 50%,#070a13b3,#070a1300 100%),radial-gradient(ellipse 70% 50% at 50% 34%,#070a1340,#070a13d9 78%),linear-gradient(180deg,#070a13d9 0%,#070a1300 24%,#070a1300 58%,var(--bg) 97%)}
+#sparks{position:absolute;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none}
+.hc{display:flex;flex-direction:column;align-items:center;padding-inline:16px}
+.logo{width:min(580px,84vw);filter:drop-shadow(0 24px 60px #000b);animation:rise 1.1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(26px) scale(.95)}}
+.hero h1{font-size:clamp(28px,3.4vw,42px);margin-top:4px;text-shadow:0 4px 24px #000}
+.hero .sub{color:#dde1ea;font-size:clamp(16px,1.45vw,19px);margin:14px auto 30px;max-width:33em;text-shadow:0 2px 12px #000}
+.cta{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.meta{display:flex;gap:8px 22px;flex-wrap:wrap;justify-content:center;margin-top:22px;color:#b9c0cf;font-size:14px;font-weight:600}
+.meta span{display:inline-flex;align-items:center;gap:8px}
+.meta span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--or)}
+.fan{position:relative;width:min(1000px,100%);height:clamp(300px,39vw,470px);margin:clamp(44px,5vw,70px) auto -128px}
+.fan .phone{position:absolute;bottom:0;left:50%;width:clamp(150px,20.5vw,248px);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.fan .p1{transform:translate(calc(-162% + var(--mx,0px)*-.6),calc(30px + var(--my,0px)*-.4)) rotate(-11deg);z-index:1}
+.fan .p2{transform:translate(calc(-50% + var(--mx,0px)),var(--my,0px));z-index:3;width:clamp(172px,23.5vw,286px)}
+.fan .p3{transform:translate(calc(62% + var(--mx,0px)*-.6),calc(30px + var(--my,0px)*-.4)) rotate(11deg);z-index:1}
+.fan::after{content:"";position:absolute;left:8%;right:8%;bottom:-40px;height:170px;background:radial-gradient(ellipse at center,#ff6b1a59,#2fb8ff24 45%,transparent 70%);filter:blur(22px)}
+
+/* phone */
+.phone{--r:clamp(22px,2.6vw,36px);--p:clamp(6px,.7vw,9px);position:relative;aspect-ratio:9/16;border-radius:var(--r);padding:var(--p);background:linear-gradient(145deg,#4c5468 0%,#1a1e2b 18%,#0b0d14 60%,#2d3446 100%);box-shadow:0 50px 80px -30px #000,0 0 0 1px #ffffff26 inset}
+.phone img{width:100%;height:100%;object-fit:cover;border-radius:calc(var(--r) - var(--p))}
+.phone::before{content:"";position:absolute;inset:var(--p);border-radius:calc(var(--r) - var(--p));background:linear-gradient(115deg,#ffffff1c 0%,#ffffff00 30%);pointer-events:none;z-index:2}
+.phone::after{content:"";position:absolute;right:-3px;top:22%;width:3px;height:12%;border-radius:2px;background:#30374a}
+
+/* ticker */
+.tw{position:relative;z-index:6;overflow:hidden;padding-block:44px;margin-block:-44px}
+.ticker{position:relative;background:var(--or);color:#170700;transform:rotate(-2deg);margin:0 -4vw;overflow:hidden;box-shadow:0 24px 60px -24px #ff6b1aa6}
+.ticker .row{display:flex;width:max-content;animation:tick 44s linear infinite}
+.ticker span{font:900 italic clamp(22px,2.3vw,31px)/1 var(--d);text-transform:uppercase;padding:19px 0;display:flex;align-items:center;white-space:nowrap}
+.ticker span::after{content:"";width:11px;height:11px;background:#170700;margin:0 30px;transform:rotate(45deg)}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* intro */
+.intro{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(36px,6vw,84px);align-items:center}
+.intro h2{font-size:clamp(52px,7.2vw,108px)}
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border-radius:20px;overflow:hidden;border:1px solid var(--line)}
+.num{background:linear-gradient(180deg,var(--panel2),var(--panel));padding:26px 24px}
+.num b{display:block;font:800 italic clamp(38px,4.2vw,58px)/1 var(--d);overflow-wrap:anywhere}
+.num b i{font-style:inherit;color:var(--or)}
+.num span{display:block;color:var(--mute);font-size:15px;margin-top:6px}
+
+/* showcase */
+.show{position:relative;background:radial-gradient(ellipse 55% 70% at 74% 50%,#ff6b1a1c,transparent 62%),radial-gradient(ellipse 45% 55% at 88% 22%,#2fb8ff17,transparent 60%),var(--bg2);border-block:1px solid var(--line)}
+.show .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(36px,6vw,96px);align-items:center}
+.tabs{display:grid;gap:6px;margin-top:34px}
+.tab{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 16px;align-items:center;padding:15px 18px;border-radius:14px;position:relative;overflow:hidden;transition:background .2s}
+.tab:hover{background:#ffffff08}
+.tab:focus-visible{outline:2px solid var(--cy)}
+.tab .ic{grid-row:span 2;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#ffffff0d;color:var(--mute);transition:.25s}
+.tab .ic svg{width:22px;height:22px}
+.tab strong{font:800 italic 25px/1.05 var(--d);text-transform:uppercase;color:#b9c0cf;transition:.2s}
+.tab em{font-style:normal;color:var(--mute);font-size:15px;display:none}
+.tab.on{background:#ffffff0a;box-shadow:inset 0 0 0 1px #ffffff14}
+.tab.on .ic{background:var(--or);color:#170700}
+.tab.on strong{color:#fff}
+.tab.on em{display:block}
+.tab .bar{position:absolute;left:0;bottom:0;height:3px;width:0;background:linear-gradient(90deg,var(--or),var(--cy))}
+.tab.on .bar{animation:fill 6s linear forwards}
+@keyframes fill{to{width:100%}}
+.stage{position:relative;display:grid;place-items:center;min-height:600px}
+.stage::before{content:"";position:absolute;width:78%;aspect-ratio:1;border-radius:50%;background:conic-gradient(from 210deg,#ff6b1a00,#ff6b1a40,#2fb8ff38,#ff6b1a00 70%);filter:blur(50px);opacity:.8}
+.stage .phone{width:min(330px,76%)}
+.stage .phone img{transition:opacity .35s}
+.chip{position:absolute;z-index:4;background:#0b1020eb;backdrop-filter:blur(10px);border:1px solid #ffffff1f;border-radius:14px;padding:13px 17px;box-shadow:0 22px 44px -16px #000;font-size:14px;color:#dfe3ec;min-width:150px}
+.chip b{display:block;font:800 italic 23px/1 var(--d);color:var(--or);text-transform:uppercase;margin-bottom:5px}
+.chip.a{left:0;top:15%}
+.chip.b{right:0;bottom:15%}
+.chip.b b{color:var(--cy)}
+
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px;margin-top:52px}
+.card{position:relative;overflow:hidden;border-radius:22px;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);display:flex;flex-direction:column;transition:border-color .3s,transform .3s}
+.card:hover{border-color:#ff6b1a66;transform:translateY(-3px)}
+.card .tx{padding:26px 26px 0}
+.card h3{margin-bottom:8px}
+.card p{color:var(--mute);font-size:15px;max-width:30em}
+.card .sh{margin:22px 22px 0;margin-top:auto;border-radius:14px 14px 0 0;overflow:hidden;border:1px solid #ffffff14;border-bottom:0;height:var(--h,320px);position:relative;background:#1a1c21}
+.card .tx+.sh{margin-top:22px}
+.card .sh img{width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.card .sh img.fit{object-fit:contain;object-position:50% 50%;background:#121317}
+.card .sh::after{content:"";position:absolute;inset:auto 0 0;height:16%;background:linear-gradient(0deg,var(--panel),transparent)}
+.s7{grid-column:span 7}.s5{grid-column:span 5}.s4{grid-column:span 4}
+
+/* match */
+.match{position:relative;isolation:isolate;overflow:hidden}
+.match .bg{position:absolute;inset:0;z-index:-2;background:url(img/stadium.jpg) center/cover}
+.match::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--bg) 6%,#070a13e0 45%,#070a1370 100%),linear-gradient(180deg,var(--bg),#070a1300 20%,#070a1300 80%,var(--bg))}
+.match .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:clamp(36px,5vw,80px);align-items:center}
+.board{background:#090d1af2;border:1px solid #ffffff1c;border-radius:20px;overflow:hidden;box-shadow:0 44px 90px -30px #000}
+.sb{display:grid;grid-template-columns:1fr auto auto auto 1fr;align-items:center;gap:10px;padding:18px 20px;background:linear-gradient(90deg,#ff6b1a2e,#0000 40%,#0000 60%,#2fb8ff2e)}
+.sb .tm{font:800 italic 24px/1 var(--d)}
+.sb .tm:last-child{text-align:right}
+.sb .sc{font:900 italic 34px/1 var(--d);width:46px;height:46px;display:grid;place-items:center;border-radius:9px;background:var(--or);color:#170700}
+.sb .sc.r{background:var(--cy);color:#001826}
+.sb .clk{font:700 20px/1 var(--d);font-style:normal;padding:0 6px;font-variant-numeric:tabular-nums}
+.feed{list-style:none;margin:0;padding:6px 0;height:290px;overflow:hidden}
+.feed li{display:grid;grid-template-columns:50px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 20px;border-top:1px solid #ffffff0d;font-size:15px;animation:in .5s both}
+.feed li:first-child{border-top:0}
+@keyframes in{from{opacity:0;transform:translateX(-12px)}}
+.feed .mn{color:var(--mute);font-variant-numeric:tabular-nums;font-weight:600}
+.feed .ev{color:#e7eaf1}
+.feed .ev b{color:#fff}
+.tg{font:700 12px/1 B,sans-serif;padding:6px 9px;border-radius:6px;background:#ffffff12;color:var(--mute);white-space:nowrap}
+.tg.g{background:var(--or);color:#170700}
+.tg.s{background:#2fb8ff2e;color:var(--cy)}
+.live{display:inline-flex;align-items:center;gap:8px;font:700 13px/1 B,sans-serif;color:#fff;background:var(--red);border-radius:6px;padding:6px 9px}
+.live i{width:7px;height:7px;border-radius:50%;background:#fff;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.2}}
+.bl{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 20px;border-top:1px solid #ffffff12;color:var(--mute);font-size:14px}
+.note{font-size:13px;color:var(--mute);margin-top:12px;text-align:right}
+ul.ticks{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:13px}
+ul.ticks li{display:flex;gap:14px;align-items:flex-start;color:#dde1ea}
+ul.ticks li::before{content:"";flex:none;width:21px;height:21px;margin-top:2px;border-radius:6px;background:var(--or) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3L15 6.5' fill='none' stroke='%23170700' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100%}
+
+/* road */
+.road{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:56px;position:relative}
+.road::before{content:"";position:absolute;left:29px;right:0;top:27px;height:4px;background:linear-gradient(90deg,#cd7f32,#d6dce8 35%,var(--or) 68%,var(--cy));border-radius:4px}
+.stop{position:relative;padding-right:28px}
+.dot{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:4px solid var(--c);position:relative;z-index:1;color:var(--c)}
+.dot svg{width:24px;height:24px}
+.stop h3{margin:22px 0 8px}
+.stop p{color:var(--mute);font-size:15px}
+.stop.end .dot{background:var(--cy);color:#001826;box-shadow:0 0 0 8px #2fb8ff26,0 0 44px #2fb8ff8c}
+
+/* gallery */
+.gal{background:linear-gradient(180deg,var(--bg),var(--bg2));overflow:hidden}
+.arrows{display:flex;gap:10px}
+.arrows button{width:54px;height:54px;border-radius:50%;border:1.5px solid #ffffff33;background:#ffffff08;color:#fff;cursor:pointer;display:grid;place-items:center;transition:.2s}
+.arrows button:hover{background:var(--or);border-color:var(--or);color:#170700}
+.arrows button:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+.arrows svg{width:22px;height:22px}
+.track{display:flex;gap:28px;overflow-x:auto;scroll-snap-type:x mandatory;padding:52px max(5vw,16px) 30px;scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
+.track figure{flex:none;width:clamp(210px,21vw,268px);margin:0;scroll-snap-align:center;transition:transform .45s,opacity .45s;opacity:.5;transform:scale(.9)}
+.track figure.act{opacity:1;transform:scale(1)}
+.track figcaption{margin-top:18px;font:800 italic 21px/1.1 var(--d);text-transform:uppercase;text-align:center}
+.dots{display:flex;justify-content:center;gap:8px}
+.dots button{all:unset;cursor:pointer;width:10px;height:10px;border-radius:5px;background:#ffffff2e;transition:.25s}
+.dots button.on{width:34px;background:var(--or)}
+.dots button:focus-visible{outline:2px solid var(--cy);outline-offset:3px}
+
+/* trailer */
+.trl{position:relative;display:block;border-radius:26px;overflow:hidden;aspect-ratio:21/9;background:#000 url(img/stadium.jpg) center 70%/cover;text-decoration:none;box-shadow:0 44px 100px -44px #000,0 0 0 1px #ffffff1a;margin-top:44px}
+.trl::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#070a13f2 0%,#070a1300 60%),radial-gradient(circle at 50% 45%,#0000 18%,#070a13a6 80%)}
+.pb{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:clamp(76px,9vw,116px);aspect-ratio:1;border-radius:50%;background:var(--or);display:grid;place-items:center;box-shadow:0 0 0 14px #ff6b1a33,0 0 0 30px #ff6b1a14;transition:transform .25s}
+.trl:hover .pb{transform:translate(-50%,-50%) scale(1.08)}
+.pb svg{width:36%;margin-left:7%;fill:#170700}
+.trl .cap{position:absolute;left:clamp(20px,3vw,44px);right:clamp(20px,3vw,44px);bottom:clamp(18px,3vw,36px);display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+.trl .cap b{font:900 italic clamp(30px,4vw,54px)/1 var(--d);text-transform:uppercase}
+.trl .cap span{color:var(--soft);font-weight:600}
+
+/* modes */
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:48px}
+.mode{position:relative;overflow:hidden;border-radius:24px;padding:clamp(28px,3.4vw,44px);background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line)}
+.mode::after{content:"";position:absolute;right:-70px;top:-70px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,var(--glow),transparent 70%)}
+.mode.off{--glow:#ff6b1a40}
+.mode.onl{--glow:#2fb8ff40}
+.mode .ico{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;margin-bottom:24px;background:#ffffff0d}
+.mode .ico svg{width:28px;height:28px}
+.mode h3{font-size:clamp(30px,3vw,40px);margin-bottom:12px}
+.mode p{color:var(--soft);max-width:30em}
+.beta{display:inline-block;vertical-align:middle;margin-left:10px;font:700 13px/1 B,sans-serif;padding:6px 10px;border-radius:99px;background:#2fb8ff26;color:var(--cy);text-transform:none}
+.langs{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.langs span{padding:9px 16px;border-radius:99px;background:#ffffff0a;border:1px solid var(--line);font-weight:600;font-size:15px;color:#dfe3ec}
+
+/* final */
+.final{position:relative;isolation:isolate;overflow:hidden;text-align:center}
+.final .bg{position:absolute;inset:0;z-index:-2;background:url(img/stadium.jpg) center 70%/cover;opacity:.6}
+.final::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,var(--bg) 0%,#070a13b3 45%,var(--bg) 100%)}
+.final .logo{width:min(400px,72vw);margin:0 auto 6px;animation:none}
+.final .lead{margin:16px auto 34px}
+
+/* footer */
+footer{border-top:1px solid var(--line);background:#05070e}
+.fgrid{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:36px;padding-block:56px 40px}
+.fgrid img.fl{width:190px;height:auto;margin-bottom:16px}
+.fgrid p{color:var(--mute);font-size:15px;max-width:24em}
+.fgrid h4{margin:6px 0 14px;font:700 15px B,sans-serif;color:#fff}
+.fgrid ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.fgrid a{text-decoration:none;color:var(--mute);font-size:15px}
+.fgrid a:hover{color:#fff}
+.legal{border-top:1px solid var(--line);padding-block:22px;color:#6f7891;font-size:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+@media(max-width:960px){
+.intro,.show .wrap,.match .wrap{grid-template-columns:minmax(0,1fr)}
+.stage{min-height:0;padding-block:24px}
+.s7,.s5,.s4{grid-column:span 12}
+.card .sh{height:auto}.card .sh img{height:auto}
+.road{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 0}
+.road::before{display:none}
+.fgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fgrid>div:first-child{grid-column:1/-1}
+}
+@media(max-width:600px){
+.hero{padding-top:98px}
+.fan{height:290px;margin-bottom:-96px}
+.fan .phone{width:128px}.fan .p2{width:152px}
+.fan .p1{transform:translate(-138%,24px) rotate(-10deg)}
+.fan .p3{transform:translate(38%,24px) rotate(10deg)}
+.fan .p2{transform:translate(-50%,0)}
+.cta .btn{flex:1 1 220px}
+.modes{grid-template-columns:minmax(0,1fr)}
+.num{padding:20px 16px}
+.chip{display:none}
+.stage .phone{width:min(260px,80%)}
+.road{grid-template-columns:minmax(0,1fr);gap:28px;padding-left:0}
+.road::before{display:block;left:27px;right:auto;top:20px;bottom:70px;width:4px;height:auto;background:linear-gradient(180deg,#cd7f32,#d6dce8 35%,var(--or) 68%,var(--cy))}
+.stop{display:grid;grid-template-columns:58px minmax(0,1fr);column-gap:18px;padding-right:0}
+.stop .dot{grid-row:span 2}
+.stop h3{margin:8px 0 4px}
+.trl{aspect-ratio:4/3}
+.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.feed li{grid-template-columns:42px minmax(0,1fr) auto;padding-inline:14px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#features">Skip to content</a>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Circuit Ball Manager"><img src="img/logo.webp" alt="Circuit Ball Manager"></a>
+    <nav class="links" id="links">
+      <a href="#features" data-k="nFeat">Features</a>
+      <a href="#match" data-k="nMatch">Match night</a>
+      <a href="#screens" data-k="nShots">Screenshots</a>
+      <a href="#trailer" data-k="nTrailer">Trailer</a>
+    </nav>
+    <label class="lang"><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Language</span>
+      <select id="lang" aria-label="Language">
+        <option value="en">EN</option><option value="es">ES</option><option value="pt">PT</option><option value="nl">NL</option><option value="fr">FR</option><option value="de">DE</option>
+      </select>
+    </label>
+    <a class="btn gp sm" href="https://play.google.com/store/apps/details?id=com.riftarcstudios.circuitballmanager" data-k="playFree">Play free</a>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="bg"></div>
+  <canvas id="sparks" aria-hidden="true"></canvas>
+  <div class="hc">
+    <img class="logo" src="img/logo.webp" alt="CBM Circuit Ball Manager">
+    <h1 data-k="h1">The car soccer <span class="o">esports</span> manager</h1>
+    <p class="sub" data-k="sub">Sign players, set the game plan and watch every match live in 3D. Three cars a side, one ball, your call.</p>
+    <div class="cta">
+      <a class="btn gp" href="https://play.google.com/store/apps/details?id=com.riftarcstudios.circuitballmanager">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3.5v17a1 1 0 0 0 1.5.86l14.5-8.5a1 1 0 0 0 0-1.72L6.5 2.64A1 1 0 0 0 5 3.5z"/></svg>
+        <span class="t"><small data-k="getIt">GET IT ON</small>Google Play</span>
+      </a>
+      <a class="btn gl" href="#trailer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="currentColor" d="M10 8.5v7l6-3.5z"/></svg>
+        <span data-k="watch">Watch trailer</span>
+      </a>
+    </div>
+    <div class="meta"><span data-k="m1">Free to play</span><span data-k="m2">Android</span><span data-k="m3">Offline and online</span><span data-k="m4">6 languages</span></div>
+    <div class="fan" id="fan" aria-hidden="true">
+      <div class="phone p1"><img data-shot="03-lineup" src="img/03-lineup.jpg" alt=""></div>
+      <div class="phone p2"><img data-shot="01-match" src="img/01-match.jpg" alt=""></div>
+      <div class="phone p3"><img data-shot="06-market" src="img/06-market.jpg" alt=""></div>
+    </div>
+  </div>
+</section>
+
+<div class="tw" aria-hidden="true"><div class="ticker"><div class="row" id="tick"></div></div></div>
+
+<section class="band">
+  <div class="wrap intro">
+    <div>
+      <h2 data-k="introH">Three cars.<br>One ball.<br><span class="o">Your club.</span></h2>
+      <p class="lead" data-k="introP">Run a car soccer esports club from Bronze to Pro. Build the roster, call the tactics and lift trophies in front of a live 3D crowd.</p>
+    </div>
+    <div class="nums">
+      <div class="num"><b>3<i>v</i>3</b><span data-k="n1">Boost-powered cars, one ball</span></div>
+      <div class="num"><b>5 <i data-k="n2b">tiers</i></b><span data-k="n2">Promotion and relegation</span></div>
+      <div class="num"><b>Bo7</b><span data-k="n3">Series all the way to the finals</span></div>
+      <div class="num"><b>6 <i data-k="n4b">langs</i></b><span>EN · NL · FR · DE · ES · PT</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="show band" id="features">
+  <div class="wrap">
+    <div>
+      <h2 data-k="showH">Everything a <span class="o">manager</span> needs</h2>
+      <div class="tabs" id="tabs" role="tablist" aria-label="Game features"></div>
+    </div>
+    <div class="stage">
+      <div class="chip a" id="chipA"></div>
+      <div class="phone"><img id="stageImg" src="img/01-match.jpg" alt="Circuit Ball Manager screen"></div>
+      <div class="chip b" id="chipB"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="head">
+      <h2 data-k="bentoH">Built for <span class="o">real</span> managers</h2>
+      <p class="lead" data-k="bentoP">Every number matters. Every decision shows up on the pitch.</p>
+    </div>
+    <div class="bento">
+      <article class="card s7" style="--h:380px"><div class="tx"><h3 data-k="b1h">Live 3D matches</h3><p data-k="b1p">Scoreboard, match feed and every goal, save and demolition as it happens.</p></div><div class="sh"><img data-crop="c-goal" src="img/c-goal.jpg" alt="Goal scored in a live 3D match"></div></article>
+      <article class="card s5" style="--h:380px"><div class="tx"><h3 data-k="b2h">Your game plan</h3><p data-k="b2p">Tempo, challenges, boost discipline and rotation risk. Controlled or all-out aggressive.</p></div><div class="sh"><img data-crop="c-tactics" src="img/c-tactics.jpg" alt="Tactics settings"></div></article>
+      <article class="card s5" style="--h:320px"><div class="tx"><h3 data-k="b3h">Starting three</h3><p data-k="b3p">Energy, morale and chemistry decide who takes the pitch.</p></div><div class="sh"><img data-crop="c-lineup" src="img/c-lineup.jpg" alt="Starting three lineup"></div></article>
+      <article class="card s7" style="--h:320px"><div class="tx"><h3 data-k="b4h">Transfer market</h3><p data-k="b4p">Scout, negotiate fees and wages, and beat rival managers to the best talent.</p></div><div class="sh"><img data-crop="c-market" src="img/c-market.jpg" alt="Transfer market list"></div></article>
+      <article class="card s4" style="--h:250px"><div class="tx"><h3 data-k="b5h">Player growth</h3><p data-k="b5p">Train attributes and follow career stats.</p></div><div class="sh"><img class="fit" data-crop="c-radar" src="img/c-radar.jpg" alt="Player attributes radar"></div></article>
+      <article class="card s4" style="--h:250px"><div class="tx"><h3 data-k="b6h">World ranking</h3><p data-k="b6p">Regional divisions with real managers.</p></div><div class="sh"><img data-crop="c-world" src="img/c-world.jpg" alt="World ranking table"></div></article>
+      <article class="card s4" style="--h:250px"><div class="tx"><h3 data-k="b7h">Full calendar</h3><p data-k="b7p">Qualifiers, Masters and Majors all season.</p></div><div class="sh"><img data-crop="c-calendar" src="img/c-calendar.jpg" alt="Season calendar"></div></article>
+    </div>
+  </div>
+</section>
+
+<section class="match band" id="match">
+  <div class="bg"></div>
+  <div class="wrap">
+    <div>
+      <h2 data-k="matchH">Every match <span class="o">live in 3D</span></h2>
+      <p class="lead" data-k="matchP">You don't just read a result. Watch your three take the pitch, follow the scoreboard and match feed, and see your game plan play out kick by kick.</p>
+      <ul class="ticks">
+        <li data-k="t1">Tempo, challenges, boost discipline and rotation risk</li>
+        <li data-k="t2">Ranked matches, cups, Masters and Majors</li>
+        <li data-k="t3">Best-of-3 series up to best-of-7 finals</li>
+      </ul>
+    </div>
+    <div>
+      <div class="board" aria-label="Example live match feed">
+        <div class="sb"><span class="tm">VLT</span><span class="sc" id="sA">0</span><span class="clk" id="clk">5:00</span><span class="sc r" id="sB">0</span><span class="tm">FHO</span></div>
+        <ul class="feed" id="feed"></ul>
+        <div class="bl"><span class="live"><i></i>LIVE</span><span data-k="boardL">Bronze Master · Game 1</span></div>
+      </div>
+      <p class="note" data-k="note">Example match feed</p>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="head">
+      <h2 data-k="roadH">Climb from <span class="o">Bronze</span> to <span class="c">Pro</span></h2>
+      <p class="lead" data-k="roadP">Five tiers with promotion and relegation, and a full tournament year on top.</p>
+    </div>
+    <div class="road">
+      <div class="stop" style="--c:#cd7f32"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></div><h3 data-k="r1h">Qualifiers</h3><p data-k="r1p">Rounds and cup nights to earn your spot.</p></div>
+      <div class="stop" style="--c:#d6dce8"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg></div><h3 data-k="r2h">Masters</h3><p data-k="r2p">Knockout events where every series counts.</p></div>
+      <div class="stop" style="--c:var(--or)"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18M4 18l1.5-10 4.5 4 2-7 2 7 4.5-4L20 18"/></svg></div><h3 data-k="r3h">Majors</h3><p data-k="r3p">The big stages, double elimination.</p></div>
+      <div class="stop end" style="--c:var(--cy)"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></div><h3 data-k="r4h">World Championship</h3><p data-k="r4p">The end of the tournament year. Only the best get here.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="gal band" id="screens">
+  <div class="wrap head">
+    <h2 data-k="galH">Take a <span class="o">look</span></h2>
+    <div class="arrows">
+      <button type="button" id="prev" aria-label="Previous screenshot"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" id="next" aria-label="Next screenshot"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+  </div>
+  <div class="track" id="track" tabindex="0" aria-label="Screenshots"></div>
+  <div class="dots" id="dots"></div>
+</section>
+
+<section class="band" id="trailer">
+  <div class="wrap">
+    <h2 data-k="trlH">Kick-off. Boost. <span class="o">Goal.</span></h2>
+    <a class="trl" href="https://www.youtube.com/watch?v=cEScThhyYN4" aria-label="Watch the Circuit Ball Manager trailer on YouTube">
+      <span class="pb"><svg viewBox="0 0 24 24"><path d="M5 3.5v17a1 1 0 0 0 1.5.86l14.5-8.5a1 1 0 0 0 0-1.72L6.5 2.64A1 1 0 0 0 5 3.5z"/></svg></span>
+      <span class="cap"><b data-k="trlB">Official trailer</b><span data-k="trlS">Watch on YouTube</span></span>
+    </a>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2 data-k="modesH">Your pace or <span class="c">live online</span></h2>
+    <div class="modes">
+      <div class="mode off">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="var(--or)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></div>
+        <h3 data-k="offH">Offline career</h3>
+        <p data-k="offP">Play at your own pace through a full tournament year. Five tiers, a World Championship and AI rival managers who buy, sell and bid against you.</p>
+      </div>
+      <div class="mode onl">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="var(--cy)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div>
+        <h3><span data-k="onH">Online leagues</span><span class="beta">Beta</span></h3>
+        <p data-k="onP">Your club lives on the server. Enter regional cups against real managers, watch their matches live and get a reminder before yours. Matches run at fixed times, even when you're away.</p>
+      </div>
+    </div>
+    <div class="langs"><span>English</span><span>Nederlands</span><span>Français</span><span>Deutsch</span><span>Español</span><span>Português</span></div>
+  </div>
+</section>
+
+<section class="final band">
+  <div class="bg"></div>
+  <div class="wrap">
+    <img class="logo" src="img/logo.webp" alt="Circuit Ball Manager">
+    <h2 data-k="finH">Your club is <span class="o">waiting</span></h2>
+    <p class="lead" data-k="finP">Free to play on Android. Contains ads; reward videos are optional.</p>
+    <div class="cta">
+      <a class="btn gp" href="https://play.google.com/store/apps/details?id=com.riftarcstudios.circuitballmanager">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3.5v17a1 1 0 0 0 1.5.86l14.5-8.5a1 1 0 0 0 0-1.72L6.5 2.64A1 1 0 0 0 5 3.5z"/></svg>
+        <span class="t"><small data-k="getIt">GET IT ON</small>Google Play</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div><img class="fl" src="img/logo.webp" alt="Circuit Ball Manager"><p data-k="fP">The car soccer esports manager. Made by Railhouse Studios.</p></div>
+      <div><h4 data-k="fGame">Game</h4><ul><li><a href="#features" data-k="nFeat">Features</a></li><li><a href="#match" data-k="nMatch">Match night</a></li><li><a href="#screens" data-k="nShots">Screenshots</a></li></ul></div>
+      <div><h4 data-k="fGet">Get the game</h4><ul><li><a href="https://play.google.com/store/apps/details?id=com.riftarcstudios.circuitballmanager">Google Play</a></li><li><a href="#trailer" data-k="nTrailer">Trailer</a></li></ul></div>
+      <div><h4 data-k="fFollow">Follow</h4><ul><li><a href="https://www.youtube.com/watch?v=cEScThhyYN4">YouTube</a></li><li><a href="https://play.google.com/store/search?q=Railhouse%20Studios&amp;c=apps">Railhouse Studios</a></li></ul></div>
+    </div>
+    <div class="legal"><span>© 2026 Railhouse Studios</span><span data-k="fLegal">Google Play is a trademark of Google LLC.</span></div>
+  </div>
+</footer>
+
+<script src="i18n.js"></script>
+<script>
+{
+  const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const T=window.CBM_T||{};
+  let lang='en';
+  const pre=()=>lang==='en'?'':lang+'/';
+  const L=(k,d)=>{const t=T[lang];return t&&t[k]!=null?t[k]:d};
+
+  /* nav state + current section */
+  const nav=$('nav');const onS=()=>nav.classList.toggle('solid',scrollY>40);addEventListener('scroll',onS,{passive:true});onS();
+  const nl=[...$('links').children];
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)nl.forEach(a=>a.classList.toggle('cur',a.getAttribute('href')==='#'+e.target.id))})},{rootMargin:'-45% 0px -50% 0px'});
+  ['features','match','screens','trailer'].forEach(id=>io.observe($(id)));
+
+  /* ticker */
+  const tickEN=['Live 3D matches','Sign players','Set the game plan','Bronze to Pro','Masters and Majors','World Championship','Online leagues','Free to play'];
+  const drawTick=()=>{const t=L('tick',tickEN).map(x=>`<span>${esc(x)}</span>`).join('');$('tick').innerHTML=t+t};
+
+  /* hero parallax */
+  const fan=$('fan');
+  if(!rm&&matchMedia('(pointer:fine)').matches){addEventListener('pointermove',e=>{fan.style.setProperty('--mx',(e.clientX/innerWidth-.5)*24+'px');fan.style.setProperty('--my',(e.clientY/innerHeight-.5)*14+'px')},{passive:true})}
+
+  /* showcase */
+  const featEN=[
+    ["01-match", "Live 3D matches", "Watch every goal, save and demolition with a live scoreboard.", "m", "Live", "Scoreboard and feed", "Series", "Bo3 to Bo7"],
+    ["04-tactics", "Set the game plan", "Tempo, challenges, boost discipline and rotation risk.", "t", "4 settings", "Tempo to rotation", "Style", "Calm or all-out"],
+    ["03-lineup", "Pick your starting three", "Energy, morale and chemistry decide matches.", "l", "Starting three", "Pick your best", "Chemistry", "Energy and morale"],
+    ["06-market", "Scout and sign talent", "Transfer market, free agents, staff and a youth academy.", "s", "Scouting", "Different depths", "Rivals", "AI managers bid too"],
+    ["05-player", "Develop your players", "Training, attributes and career stats for every player.", "p", "Attributes", "Train and improve", "Career", "Full stats"],
+    ["07-world", "Climb the world ranking", "Online leagues with real managers, 20 divisions in Europe.", "w", "Online", "Real managers", "Ranking", "Regional divisions"]
+  ];
+  const ic={m:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M12 6v12M3 10h3v4H3M21 10h-3v4h3"/>',t:'<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',l:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>',s:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',p:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',w:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/>'};
+  const tabs=$('tabs'),img=$('stageImg'),cA=$('chipA'),cB=$('chipB');let cur=0,timer,F=featEN;
+  const show=i=>{cur=i;const f=F[i];[...tabs.children].forEach((b,k)=>{b.classList.toggle('on',k===i);b.setAttribute('aria-selected',k===i)});
+    img.style.opacity=0;setTimeout(()=>{img.src=`img/${pre()}${f[0]}.jpg`;img.alt=f[1];img.style.opacity=1},rm?0:170);
+    cA.innerHTML=`<b>${esc(f[4])}</b>${esc(f[5])}`;cB.innerHTML=`<b>${esc(f[6])}</b>${esc(f[7])}`;
+    clearTimeout(timer);if(!rm)timer=setTimeout(()=>show((cur+1)%F.length),6000)};
+  const drawTabs=()=>{const tr=L('feats',null);F=featEN.map((f,i)=>tr?[f[0],tr[i][0],tr[i][1],f[3],tr[i][2],tr[i][3],tr[i][4],tr[i][5]]:f);
+    tabs.innerHTML=F.map((f,i)=>`<button class="tab" role="tab" data-i="${i}"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic[f[3]]}</svg></span><strong>${esc(f[1])}</strong><em>${esc(f[2])}</em><span class="bar"></span></button>`).join('');
+    [...tabs.children].forEach(b=>b.addEventListener('click',()=>show(+b.dataset.i)));show(cur)};
+
+  /* live feed */
+  const ev=[['0:41','<b>Zen</b> saves a shot from Ember2','Save','s',0],['1:12','<b>Gale</b> demolishes Ion','Demo','',0],['1:48','<b>Gale</b> scores, 92 km/h','Goal','g','A'],['2:20','<b>Xeno21</b> shot on goal','Shot','',0],['2:57','<b>Ember2</b> scores off the wall','Goal','g','B'],['3:30','<b>Gale</b> scores, assist Quillka','Goal','g','A'],['4:15','<b>Vanta7</b> clears off the line','Save','s',0]];
+  const feed=$('feed'),sA=$('sA'),sB=$('sB'),clk=$('clk');let k=0,a=0,b=0;
+  const row=i=>{const e=ev[i];const tx=(L('feed',null)||[])[i]||e[1];const tg=(L('tags',{})||{})[e[2]]||e[2];return `<li data-e="${i}"><span class="mn">${e[0]}</span><span class="ev">${tx}</span><span class="tg ${e[3]}">${esc(tg)}</span></li>`};
+  const step=()=>{if(k>=ev.length){k=0;a=0;b=0;feed.innerHTML=''}
+    const e=ev[k];if(e[4]==='A')a++;if(e[4]==='B')b++;sA.textContent=a;sB.textContent=b;
+    const [m,s]=e[0].split(':').map(Number);const left=300-(m*60+s);clk.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+    feed.insertAdjacentHTML('afterbegin',row(k++));while(feed.children.length>5)feed.lastElementChild.remove()};
+  const redrawFeed=()=>{[...feed.children].forEach(li=>{li.outerHTML=row(+li.dataset.e)})};
+  for(let i=0;i<5;i++)step();if(!rm)setInterval(step,2600);
+
+  /* gallery */
+  const shots=["01-match","02-home","03-lineup","04-tactics","05-player","06-market","07-world","08-calendar"];
+  const capEN=["Every match live in 3D","Build your esports club","Pick your starting three","Set the game plan","Develop your players","Scout and sign talent","Climb from Bronze to Pro","Win cups, Masters and Majors"];
+  const track=$('track'),dots=$('dots');
+  track.innerHTML=shots.map(f=>`<figure><div class="phone"><img src="img/${f}.jpg" alt=""></div><figcaption></figcaption></figure>`).join('');
+  const figs=[...track.children];
+  const drawGal=()=>{const c=L('caps',capEN);figs.forEach((fg,i)=>{const im=fg.querySelector('img');im.src=`img/${pre()}${shots[i]}.jpg`;im.alt=c[i];fg.querySelector('figcaption').textContent=c[i]})};
+  dots.innerHTML=shots.map((s,i)=>`<button type="button" aria-label="Screenshot ${i+1}" data-i="${i}"></button>`).join('');
+  let ai=0;const db=[...dots.children];
+  const go=i=>{i=(i+figs.length)%figs.length;const f=figs[i];track.scrollTo({left:f.offsetLeft-(track.clientWidth-f.offsetWidth)/2,behavior:rm?'auto':'smooth'})};
+  const mark=()=>{const mid=track.scrollLeft+track.clientWidth/2;let best=0,bd=1e9;figs.forEach((f,i)=>{const d=Math.abs(f.offsetLeft+f.offsetWidth/2-mid);if(d<bd){bd=d;best=i}});ai=best;figs.forEach((f,i)=>f.classList.toggle('act',i===ai));db.forEach((d,i)=>d.classList.toggle('on',i===ai))};
+  track.addEventListener('scroll',()=>requestAnimationFrame(mark),{passive:true});
+  $('prev').addEventListener('click',()=>go(ai-1));$('next').addEventListener('click',()=>go(ai+1));
+  db.forEach(d=>d.addEventListener('click',()=>go(+d.dataset.i)));
+  track.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(ai+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(ai-1)}});
+
+  /* language */
+  const EN={};document.querySelectorAll('[data-k]').forEach(el=>{if(!(el.dataset.k in EN))EN[el.dataset.k]=el.innerHTML});
+  const setLang=code=>{lang=T[code]?code:'en';document.documentElement.lang=lang;$('lang').value=lang;
+    document.querySelectorAll('[data-k]').forEach(el=>{el.innerHTML=L(el.dataset.k,EN[el.dataset.k])});
+    document.querySelectorAll('img[data-crop]').forEach(im=>{im.src=`img/${pre()}${im.dataset.crop}.jpg`});
+    document.querySelectorAll('img[data-shot]').forEach(im=>{im.src=`img/${pre()}${im.dataset.shot}.jpg`});
+    drawTick();drawTabs();drawGal();redrawFeed();try{localStorage.setItem('cbm-lang',lang)}catch(e){}};
+  $('lang').addEventListener('change',e=>setLang(e.target.value));
+  let start='en';try{start=localStorage.getItem('cbm-lang')||''}catch(e){}
+  if(!start){const n=(navigator.language||'en').slice(0,2).toLowerCase();start=T[n]?n:'en'}
+  setLang(start);
+  requestAnimationFrame(()=>{go(1);mark()});
+
+  /* crowd sparks */
+  const cv=$('sparks'),cx=cv.getContext('2d');const cols=['#ff6b1a','#2fb8ff','#ffffff','#ff3d4f','#ffd24a'];let P=[],W=0,H=0;
+  const size=()=>{const r=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*r;cv.height=H*r;cx.setTransform(r,0,0,r,0,0);
+    let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;P=Array.from({length:Math.round(W/9)},()=>({x:rnd()*W,y:rnd()*H*.5,r:.6+rnd()*1.5,c:cols[Math.floor(rnd()*cols.length)],p:rnd()*6.28,v:.6+rnd()*2}))};
+  const ro=new ResizeObserver(size);ro.observe(cv);
+  const draw=t=>{cx.clearRect(0,0,W,H);for(const q of P){cx.globalAlpha=(.25+.75*Math.max(0,Math.sin(q.p+t/1000*q.v)))*.85;cx.fillStyle=q.c;cx.beginPath();cx.arc(q.x,q.y,q.r,0,6.28);cx.fill()}cx.globalAlpha=1;if(!rm)requestAnimationFrame(draw)};
+  requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>
